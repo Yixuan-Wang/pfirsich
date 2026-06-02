@@ -1,0 +1,39 @@
+[project]
+name = "pfirsich"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = [
+    "ipython>=9.14.0",
+    "ruff>=0.15.14",
+]
+
+[tool.ruff]
+line-length = 160
+exclude = [".git", "__pycache__", "build", "dist"]
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "W", "D", "Q"]
+extend-ignore = ["E731", "D105"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "double"
+
+[tool.ty.environment]
+python-version = "3.12"
