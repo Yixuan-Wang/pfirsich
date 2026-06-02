@@ -41,7 +41,7 @@ class FromRTable(ABCDispatch):
 
 try:
     import pyarrow as pa  # noqa: PLC0415
-    from rpy2_arrow.pyarrow_rarrow import pyarrow_table_to_r_table, rarrow_to_py_table  # noqa: PLC0415
+    from rpy2_arrow.arrow import pyarrow_table_to_r_table, rarrow_to_py_table  # noqa: PLC0415
 except ImportError:
     pass
 else:
@@ -61,7 +61,7 @@ else:
 try:
     import polars as pl  # ty: ignore[unresolved-import]
     import rpy2_arrow.polars as rpy2polars
-    from rpy2_arrow.pyarrow_rarrow import pyarrow_table_to_r_table, rarrow_to_py_table
+    from rpy2_arrow.arrow import pyarrow_table_to_r_table, rarrow_to_py_table
 except ImportError:
     pass
 else:
@@ -81,7 +81,7 @@ else:
 try:
     import pandas as pd  # ty: ignore[unresolved-import]
     import pyarrow as pa  # ty: ignore[unresolved-import]
-    from rpy2_arrow.pyarrow_rarrow import pyarrow_table_to_r_table, rarrow_to_py_table
+    from rpy2_arrow.arrow import pyarrow_table_to_r_table, rarrow_to_py_table
 except ImportError:
     pass
 else:
@@ -144,7 +144,7 @@ def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
         if like is not None:
             return FromRTable.dispatch(type(like)).from_r_table(ret)
         else:
-            from rpy2_arrow.pyarrow_rarrow import rarrow_to_py_table  # noqa: PLC0415
+            from rpy2_arrow.arrow import rarrow_to_py_table  # noqa: PLC0415
 
             return rarrow_to_py_table(ret)
 
