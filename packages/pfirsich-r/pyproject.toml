@@ -12,6 +12,15 @@ dataframe = [
     "rpy2-arrow>=0.1.3",
 ]
 
+[dependency-groups]
+dev-polars = [
+    "polars"
+]
+dev-pandas = [
+    "pandas"
+]
+
+
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]
 build-backend = "uv_build"
