@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Self
 
 from apfel import Lazy
 from apfel.core.dispatch import ABCDispatch, impl
-from pfirsich.r.utils import eval_r
+from pfirsich.r.utils import eval_r, load_stub, decorate_r_return
 
 if TYPE_CHECKING:
     import pyarrow as pa
@@ -97,12 +97,11 @@ else:
         def from_r_table(cls, table: Environment) -> pd.DataFrame:
             return rarrow_to_py_table(table).to_pandas()
 
-
 @Lazy
-def decorator_r_coerce_table() -> 'rpy2.robjects.functions.Function':
-    """R-side decorator that coerces a function's return value into an arrow Table.
+def coerce_table() -> 'rpy2.robjects.functions.Function':
+    """Pure R coercer mapping a single value into an `arrow::Table`.
 
-    Accepted return types and their handling:
+    Accepted inputs and their handling:
     | Type | Handling |
     | --: | :-- |
     | `arrow::Table` | no-op |
@@ -113,13 +112,11 @@ def decorator_r_coerce_table() -> 'rpy2.robjects.functions.Function':
     | `tibble` | built into a Table via `arrow::arrow_table` |
     | *otherwise* | Raises an R error |
     """
-    from rpy2.robjects import Environment, r
+    return load_stub('coerce_table.R')
 
-    return eval_r(
-        r,
-        importlib.resources.read_text('pfirsich.r.stub', 'coerce_table.R'),
-        environment=Environment(),
-    )
+def decorator_r_coerce_table() -> 'rpy2.robjects.functions.Function':
+    """R-side decorator that coerces a function's return value into an `arrow::Table`."""
+    return decorate_r_return()(coerce_table())
 
 
 def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
@@ -151,4 +148,4 @@ def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
     return _
 
 
-__all__ = ['IntoRTable', 'FromRTable', 'decorator_r_coerce_table', 'decorator_py_coerce_table']
+__all__ = ['IntoRTable', 'FromRTable', 'coerce_table', 'decorator_r_coerce_table', 'decorator_py_coerce_table']

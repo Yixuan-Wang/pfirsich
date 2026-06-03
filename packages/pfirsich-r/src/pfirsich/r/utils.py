@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.resources
 import logging
 from typing import TYPE_CHECKING, Any
 
+from apfel import Lazy
+
 if TYPE_CHECKING:
-    from rpy2.robjects import Environment, R
+    from rpy2.robjects import Environment, R, Function
 
 
 def eval_r(r: R, script: str, *, environment: Environment) -> Any:
@@ -28,3 +31,18 @@ def eval_r(r: R, script: str, *, environment: Environment) -> Any:
         return r.eval(_script_parsed, envir=environment)  # ty: ignore[call-non-callable]
     except Exception as e:
         raise RuntimeError(f'Failed to evaluate R script.') from e
+
+def load_stub(name: str) -> 'Function':
+    """Evaluate an R stub from `pfirsich.r.stub` into a fresh environment."""
+    from rpy2.robjects import Environment, r
+
+    return eval_r(
+        r,
+        importlib.resources.read_text('pfirsich.r.stub', name),
+        environment=Environment(),
+    )
+
+@Lazy
+def decorate_r_return() -> 'Function':
+    """Generic R decorator factory: `decorate_return(coerce)(func)` applies `coerce` to the return value."""
+    return load_stub('decorate_return.R')
