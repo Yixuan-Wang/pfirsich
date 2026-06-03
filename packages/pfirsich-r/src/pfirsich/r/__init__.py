@@ -5,7 +5,6 @@ from __future__ import annotations
 import textwrap
 from abc import abstractmethod
 from collections.abc import Callable
-from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any, Self
 
 from pfirsich.r.utils import eval_r
@@ -64,7 +63,7 @@ class RFunction(RScript):
 
     entrypoint: str | None
     function: SignatureTranslatedFunction
-    converter: Converter | None
+    converter: Converter
 
     def __init__(
         self,
@@ -120,11 +119,15 @@ class RFunction(RScript):
         if decorator is not None:
             self.function = decorator(self.function)
 
-        self.converter = converter
+        if converter is None:
+            from rpy2.robjects import default_converter, numpy2ri
+            self.converter = default_converter + numpy2ri.converter
+        else:
+            self.converter = converter
 
     def __call__(self, *args, **kwargs):
         """Call the R function."""
-        with nullcontext() if self.converter is None else self.converter.context():
+        with self.converter.context():
             return self.function(*args, **kwargs)
 
     def call(self, *args, **kwargs):

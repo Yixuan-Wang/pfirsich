@@ -1,5 +1,6 @@
 # ty: ignore[unused-ignore-comment]
 
+from collections.abc import Callable
 from typing import Any, overload
 
 from rpy2.robjects import Environment, R, Sexp
@@ -32,6 +33,9 @@ class RFunction[**P, R](RScript):
         self,
         script: str,
         *,
+        converter: Converter | None = None,
+        decorator: Callable[[Any], Any] | None = None,
+        decorator_r: str | Function | None = None,
         entrypoint: str = 'entry',
         environment: Environment | None = None,
     ): ...
