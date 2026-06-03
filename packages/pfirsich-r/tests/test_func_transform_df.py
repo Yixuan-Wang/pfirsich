@@ -5,8 +5,11 @@ import pytest
 from pfirsich.r import RFunction
 
 T = TypeVar('T')
+
+
 def cast_like(x: Any, like: T) -> T:
     return x
+
 
 def test_transform_polars_df():
     pl = cast_like(pytest.importorskip('polars'), __import__('polars'))
