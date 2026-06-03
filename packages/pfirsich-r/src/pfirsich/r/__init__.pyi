@@ -42,7 +42,23 @@ class RFunction[**P, R](RScript):
     def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R: ...
     def call(self, *args: P.args, **kwargs: P.kwargs) -> R: ...
     @classmethod
-    def def_transform_df(cls, arg: str, /) -> RFunctionTransformDf: ...
+    def def_transform_df(
+        cls,
+        arg: str,
+        /,
+        converter: Converter | None = None,
+        entrypoint: str = 'entry',
+        environment: Environment | None = None,
+    ) -> RFunctionTransformDf: ...
+    @classmethod
+    def def_compute_df(
+        cls,
+        arg: str,
+        /,
+        converter: Converter | None = None,
+        entrypoint: str = 'entry',
+        environment: Environment | None = None,
+    ) -> RFunctionComputeDf: ...
 
 try:
     import pandas as pd  # ty: ignore[unresolved-import]
@@ -65,9 +81,11 @@ class RFunctionTransformDf(RFunction[Any, Any]):
     @overload
     def __call__[**P](self, df: pd.DataFrame, *args: P.args, **kwargs: P.kwargs) -> pd.DataFrame: ...
     @overload
-    @overload
     def __call__[T](self, df: T) -> T: ...
     @overload
     def __call__[T, **P](self, df: T, *args: P.args, **kwargs: P.kwargs) -> T: ...
     @overload
     def __call__(self, *args: Any, **kwargs: Any) -> pa.Table: ...
+
+class RFunctionComputeDf(RFunction[Any, Any]):
+    def __call__(self, *args: Any, **kwargs: Any) -> Any: ...

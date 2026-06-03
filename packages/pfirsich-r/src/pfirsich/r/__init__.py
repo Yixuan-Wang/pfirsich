@@ -192,5 +192,51 @@ class RFunction(RScript):
             environment=environment,
         )
 
+    @classmethod
+    def def_compute_df(
+        cls,
+        arg: str,
+        /,
+        converter: 'Converter | None' = None,
+        entrypoint: str = 'entry',
+        environment: 'Environment | None' = None,
+    ):
+        """Define an R function that consumes dataframes and returns the raw R object.
+
+        Dataframe-like Python arguments are passed to the R `entry` function as
+        `arrow::Table`s. Return value from R will be exposed in Python.
+
+        Args:
+            arg: R source defining `function(...) { ... }`.
+            converter: An rpy2 Converter for auto-converting arguments at FFI boundaries.
+            entrypoint: Name of the R function to extract from the evaluated source. Defaults to `'entry'`.
+            environment: R environment in which to evaluate the source; a new isolated
+                environment is created when omitted.
+
+        Returns:
+            A callable R function. Calling it with PyArrow, Polars, or pandas table
+            arguments converts them to `arrow::Table` on the way in, and returns the
+            raw R object on the way out.
+
+        Example:
+            >>> paired_ttest = RFunction.def_compute_df('''
+            ...   entry <- function(df) {
+            ...     with(dplyr::collect(df), t.test(before, after, paired = TRUE))$p.value
+            ...   }
+            ... ''')
+            >>> df = pl.DataFrame({"before": [120.0, 135.0, 122.0], "after": [115.0, 128.0, 119.0]})
+            >>> result = paired_ttest(df)
+            >>> result.item()
+            0.04...
+        """
+        from pfirsich.r.dataframe import decorator_py_into_table
+
+        return cls(
+            arg,
+            converter=converter,
+            decorator=decorator_py_into_table,
+            entrypoint=entrypoint,
+            environment=environment,
+        )
 
 __all__ = ['RScript', 'RFunction']

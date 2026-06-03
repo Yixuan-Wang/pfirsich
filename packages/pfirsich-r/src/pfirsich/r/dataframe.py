@@ -119,6 +119,23 @@ def decorator_r_coerce_table() -> 'rpy2.robjects.functions.Function':
     return decorate_r_return()(coerce_table())
 
 
+def decorator_py_into_table(func: Callable[..., Any]) -> Callable[..., Any]:
+    """Python-side decorator that coerces dataframe-like inputs of an R function into Arrow tables.
+
+    Feeds dataframe-like arguments to the R function as Arrow tables and returns
+    the R function's result unchanged (no conversion back to a Python dataframe).
+    """
+
+    @functools.wraps(func)
+    def _(*args, **kwargs):
+        return func(
+            *(IntoRTable.into_r_table(arg) if isinstance(arg, IntoRTable) else arg for arg in args),
+            **{key: (IntoRTable.into_r_table(value) if isinstance(value, IntoRTable) else value) for key, value in kwargs.items()},
+        )
+
+    return _
+
+
 def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
     """Python-side decorator that coerces the dataframe-like inputs and outputs of an R function into Arrow tables.
 
@@ -148,4 +165,4 @@ def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
     return _
 
 
-__all__ = ['IntoRTable', 'FromRTable', 'coerce_table', 'decorator_r_coerce_table', 'decorator_py_coerce_table']
+__all__ = ['IntoRTable', 'FromRTable', 'coerce_table', 'decorator_r_coerce_table', 'decorator_py_into_table', 'decorator_py_coerce_table']
