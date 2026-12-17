@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any, Self
 
 from apfel import Lazy
 from apfel.core.dispatch import ABCDispatch, impl
-from pfirsich.r.utils import eval_r, load_stub, decorate_r_return
+from pfirsich.r.utils import decorate_r_args, decorate_r_return, eval_r, load_stub
 
 if TYPE_CHECKING:
     import pyarrow as pa
@@ -119,6 +119,17 @@ def decorator_r_coerce_table() -> 'rpy2.robjects.functions.Function':
     return decorate_r_return()(coerce_table())
 
 
+@Lazy
+def table_to_data_frame() -> 'rpy2.robjects.functions.Function':
+    """Pure R coercer converting an `arrow::Table` into a `data.frame`, passing other values through."""
+    return load_stub('as_data_frame.R')
+
+
+def decorator_r_as_data_frame() -> 'rpy2.robjects.functions.Function':
+    """R-side decorator that converts `arrow::Table` arguments into `data.frame`s."""
+    return decorate_r_args()(table_to_data_frame())
+
+
 def decorator_py_into_table(func: Callable[..., Any]) -> Callable[..., Any]:
     """Python-side decorator that coerces dataframe-like inputs of an R function into Arrow tables.
 
@@ -165,4 +176,13 @@ def decorator_py_coerce_table(func: Callable[..., Any]) -> Callable[..., Any]:
     return _
 
 
-__all__ = ['IntoRTable', 'FromRTable', 'coerce_table', 'decorator_r_coerce_table', 'decorator_py_into_table', 'decorator_py_coerce_table']
+__all__ = [
+    'IntoRTable',
+    'FromRTable',
+    'coerce_table',
+    'table_to_data_frame',
+    'decorator_r_coerce_table',
+    'decorator_r_as_data_frame',
+    'decorator_py_into_table',
+    'decorator_py_coerce_table',
+]

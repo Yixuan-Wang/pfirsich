@@ -46,3 +46,9 @@ def load_stub(name: str) -> 'Function':
 def decorate_r_return() -> 'Function':
     """Generic R decorator factory: `decorate_return(coerce)(func)` applies `coerce` to the return value."""
     return load_stub('decorate_return.R')
+
+
+@Lazy
+def decorate_r_args() -> 'Function':
+    """Generic R decorator factory: `decorate_args(coerce)(func)` applies `coerce` to every argument."""
+    return load_stub('decorate_args.R')

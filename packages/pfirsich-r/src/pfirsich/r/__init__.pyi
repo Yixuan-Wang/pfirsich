@@ -58,6 +58,7 @@ class RFunction[**P, R](RScript):
         converter: Converter | None = None,
         entrypoint: str = 'entry',
         environment: Environment | None = None,
+        as_data_frame: bool = True,
     ) -> RFunctionComputeDf: ...
 
 try:

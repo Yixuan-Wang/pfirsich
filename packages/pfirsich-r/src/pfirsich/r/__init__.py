@@ -200,11 +200,13 @@ class RFunction(RScript):
         converter: 'Converter | None' = None,
         entrypoint: str = 'entry',
         environment: 'Environment | None' = None,
+        as_data_frame: bool = True,
     ):
         """Define an R function that consumes dataframes and returns the raw R object.
 
-        Dataframe-like Python arguments are passed to the R `entry` function as
-        `arrow::Table`s. Return value from R will be exposed in Python.
+        Dataframe-like Python arguments are transferred via Arrow and passed to the
+        R `entry` function as R `data.frame`s (or raw `arrow::Table`s when
+        `as_data_frame=False`). Return value from R will be exposed in Python.
 
         Args:
             arg: R source defining `function(...) { ... }`.
@@ -212,16 +214,22 @@ class RFunction(RScript):
             entrypoint: Name of the R function to extract from the evaluated source. Defaults to `'entry'`.
             environment: R environment in which to evaluate the source; a new isolated
                 environment is created when omitted.
+            as_data_frame: If `True` (default), convert incoming `arrow::Table` arguments
+                to R `data.frame`s via `as.data.frame()` before invoking the R function,
+                so base R and statistical modeling functions (`t.test`, `lm`, etc.) work
+                directly. Set to `False` to receive `arrow::Table`s directly (useful for
+                large or string-heavy tables you want to filter/select in Arrow first).
 
         Returns:
             A callable R function. Calling it with PyArrow, Polars, or pandas table
-            arguments converts them to `arrow::Table` on the way in, and returns the
-            raw R object on the way out.
+            arguments converts them to `data.frame` (or `arrow::Table` if
+            `as_data_frame=False`) on the way in, and returns the raw R object on
+            the way out.
 
         Example:
             >>> paired_ttest = RFunction.def_compute_df('''
             ...   entry <- function(df) {
-            ...     with(dplyr::collect(df), t.test(before, after, paired = TRUE))$p.value
+            ...     with(df, t.test(before, after, paired = TRUE))$p.value
             ...   }
             ... ''')
             >>> df = pl.DataFrame({"before": [120.0, 135.0, 122.0], "after": [115.0, 128.0, 119.0]})
@@ -229,11 +237,12 @@ class RFunction(RScript):
             >>> result.item()
             0.04...
         """
-        from pfirsich.r.dataframe import decorator_py_into_table
+        from pfirsich.r.dataframe import decorator_py_into_table, decorator_r_as_data_frame
 
         return cls(
             arg,
             converter=converter,
+            decorator_r=decorator_r_as_data_frame() if as_data_frame else None,
             decorator=decorator_py_into_table,
             entrypoint=entrypoint,
             environment=environment,

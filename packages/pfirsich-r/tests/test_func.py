@@ -38,10 +38,29 @@ def test_compute_polars_df_paired_ttest():
     pl = cast_like(pytest.importorskip('polars'), __import__('polars'))
 
     f = RFunction.def_compute_df(r"""
-        entry <- function(df) {
-            with(dplyr::collect(df), t.test(before, after, paired = TRUE))$p.value
+        entry <- function(df, paired = TRUE) {
+            stopifnot(is.data.frame(df))
+            with(df, t.test(before, after, paired = paired))$p.value
         }
     """)
+    df = pl.DataFrame({'before': [120.0, 135.0, 122.0], 'after': [115.0, 128.0, 119.0]})
+
+    result = f(df, paired=True).item()
+    assert result < 0.05
+
+
+def test_compute_polars_df_as_arrow_table():
+    pl = cast_like(pytest.importorskip('polars'), __import__('polars'))
+
+    f = RFunction.def_compute_df(
+        r"""
+        entry <- function(df) {
+            stopifnot(inherits(df, "Table"))
+            with(dplyr::collect(df), t.test(before, after, paired = TRUE))$p.value
+        }
+        """,
+        as_data_frame=False,
+    )
     df = pl.DataFrame({'before': [120.0, 135.0, 122.0], 'after': [115.0, 128.0, 119.0]})
 
     result = f(df).item()
