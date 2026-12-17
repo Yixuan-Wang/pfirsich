@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from rpy2.robjects import Environment, R, Function
 
 
-def eval_r(r: R, script: str, *, environment: Environment) -> Any:
+def eval_r(r: R, script: str, /, *, environment: Environment) -> Any:
     """Evaluate an R script and return the result.
 
     Args:

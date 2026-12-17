@@ -17,6 +17,7 @@ class RScript:
     def __init__(
         self,
         script: str,
+        /,
         *,
         environment: Environment | None = None,
     ): ...
@@ -32,6 +33,7 @@ class RFunction[**P, R](RScript):
     def __init__(
         self,
         script: str,
+        /,
         *,
         converter: Converter | None = None,
         decorator: Callable[[Any], Any] | None = None,
@@ -46,6 +48,7 @@ class RFunction[**P, R](RScript):
         cls,
         arg: str,
         /,
+        *,
         converter: Converter | None = None,
         entrypoint: str = 'entry',
         environment: Environment | None = None,
@@ -55,6 +58,7 @@ class RFunction[**P, R](RScript):
         cls,
         arg: str,
         /,
+        *,
         converter: Converter | None = None,
         entrypoint: str = 'entry',
         environment: Environment | None = None,
